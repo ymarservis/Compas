@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FFFFFF">
+    <com.ymar.compas.DrawingView android:id="@+id/drawView" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <Button android:id="@+id/btnMenu" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="top|start" android:layout_margin="8dp" android:text="☰" android:textSize="20sp" />
+    <Button android:id="@+id/btnHand" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_gravity="top|end" android:layout_margin="8dp" android:text="Рука" />
+    <View android:id="@+id/menuBg" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#80000000" android:visibility="gone" />
+    <LinearLayout android:id="@+id/menu" android:layout_width="280dp" android:layout_height="match_parent" android:layout_gravity="start" android:background="#FFFFFF" android:orientation="vertical" android:padding="12dp" android:visibility="invisible">
+        <Button android:id="@+id/btnCloseMenu" android:layout_width="wrap_content" android:layout_height="48dp" android:text="✕ Закрыть" />
+        <TextView android:id="@+id/folder1" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical" android:text="Чертеж" android:textSize="18sp" android:textStyle="bold" />
+        <LinearLayout android:id="@+id/folder1Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <Button android:id="@+id/btnNewDoc" android:layout_width="match_parent" android:layout_height="48dp" android:text="Новый чертеж" />
+            <Button android:id="@+id/btnSave" android:layout_width="match_parent" android:layout_height="48dp" android:text="Сохранить DXF" />
+            <Button android:id="@+id/btnClear" android:layout_width="match_parent" android:layout_height="48dp" android:text="Очистить" />
+        </LinearLayout>
+        <TextView android:id="@+id/folder2" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical" android:text="Инструменты" android:textSize="18sp" android:textStyle="bold" />
+        <LinearLayout android:id="@+id/folder2Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <Button android:id="@+id/btnLine" android:layout_width="match_parent" android:layout_height="48dp" android:text="Линия" />
+            <Button android:id="@+id/btnRect" android:layout_width="match_parent" android:layout_height="48dp" android:text="Прямоугольник" />
+            <Button android:id="@+id/btnCircle" android:layout_width="match_parent" android:layout_height="48dp" android:text="Круг" />
+            <Button android:id="@+id/btnAux" android:layout_width="match_parent" android:layout_height="48dp" android:text="Вспомогательная" />
+        </LinearLayout>
+        <Button android:id="@+id/btnSettings" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="16dp" android:text="⚙️ Настройки" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/panel" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:background="#1E2433" android:orientation="vertical" android:padding="10dp" android:visibility="gone">
+        <LinearLayout android:id="@+id/panelHeader" android:layout_width="match_parent" android:layout_height="32dp" android:orientation="horizontal" android:gravity="center_vertical">
+            <View android:layout_width="0dp" android:layout_weight="1" android:layout_height="1dp" />
+            <View android:id="@+id/dragHandle" android:layout_width="60dp" android:layout_height="6dp" android:background="#8BE9FF" />
+            <View android:layout_width="0dp" android:layout_weight="1" android:layout_height="1dp" />
+            <Button android:id="@+id/btnClosePanel" android:layout_width="32dp" android:layout_height="32dp" android:text="✖️" android:textSize="14sp" android:background="#FF5252" android:textColor="#FFFFFF" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/panelLine" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Линия  " android:textColor="#8BE9FF" android:textStyle="bold" />
+                <EditText android:id="@+id/sizeIn" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:hint="Размер" android:textColor="#FFFFFF" android:textColorHint="#AAAAAA" android:background="#2A3248" android:padding="10dp" android:inputType="numberDecimal" />
+                <EditText android:id="@+id/degIn" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:hint="Градус" android:textColor="#FFFFFF" android:textColorHint="#AAAAAA" android:background="#2A3248" android:padding="10dp" android:layout_marginStart="8dp" android:inputType="numberDecimal" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp">
+                <CheckBox android:id="@+id/cbStraight" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Только прямо 0° / 90°" android:textColor="#FFFFFF" android:buttonTint="#8BE9FF" />
+                <CheckBox android:id="@+id/cbContinue" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Со 2-й точки" android:textColor="#FFFFFF" android:buttonTint="#8BE9FF" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/panelRect" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:visibility="gone" android:gravity="center_vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Прям.  " android:textColor="#8BE9FF" android:textStyle="bold" />
+            <EditText android:id="@+id/rectWIn" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:hint="Ширина" android:textColor="#FFFFFF" android:textColorHint="#AAAAAA" android:background="#2A3248" android:padding="10dp" android:inputType="numberDecimal" />
+            <EditText android:id="@+id/rectHIn" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:hint="Высота" android:textColor="#FFFFFF" android:textColorHint="#AAAAAA" android:background="#2A3248" android:padding="10dp" android:layout_marginStart="8dp" android:inputType="numberDecimal" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/panelCircle" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:visibility="gone" android:gravity="center_vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Круг  Ø  " android:textColor="#8BE9FF" android:textStyle="bold" />
+            <EditText android:id="@+id/circleDiamIn" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:hint="Диаметр" android:textColor="#FFFFFF" android:textColorHint="#AAAAAA" android:background="#2A3248" android:padding="10dp" android:inputType="numberDecimal" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/panelAux" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <Button android:id="@+id/btnAuxV" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:text="⬆️" />
+                <Button android:id="@+id/btnAuxH" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:text="➡️" />
+                <Button android:id="@+id/btnAuxParallel" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:text="∥" />
+                <Button android:id="@+id/btnAuxPerp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:text="⊥" />
+                <Button android:id="@+id/btnAuxPointAngle" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:text="∠" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/pAuxPar" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:visibility="gone">
+                <EditText android:id="@+id/auxDistIn" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Расстояние" android:text="30" android:textColor="#FFFFFF" android:textColorHint="#AAAAAA" android:inputType="numberDecimal" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/pAuxAng" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:visibility="gone">
+                <EditText android:id="@+id/auxDegIn" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:hint="Угол" android:text="45" android:textColor="#FFFFFF" android:textColorHint="#AAAAAA" android:inputType="numberDecimal" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=" ∠" android:textSize="16sp" android:gravity="center_vertical" android:textColor="#FFFFFF" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/panelParallel" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <TextView android:id="@+id/tvParMeasure" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="30 mm" android:textColor="#FFFFFF" android:textSize="26sp" android:textStyle="bold" />
+                <EditText android:id="@+id/parDistIn" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:hint="Точное расстояние" android:text="30" android:textColor="#FFFFFF" android:textColorHint="#AAAAAA" android:background="#2A3248" android:padding="10dp" android:layout_marginStart="10dp" android:inputType="numberDecimal" />
+                <Button android:id="@+id/btnParOk" android:layout_width="48dp" android:layout_height="48dp" android:text="✓" android:textSize="20sp" android:background="#00E676" android:layout_marginStart="8dp" />
+                <Button android:id="@+id/btnParCancel" android:layout_width="48dp" android:layout_height="48dp" android:text="✕" android:textSize="16sp" android:background="#FF5252" android:layout_marginStart="6dp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp">
+                <Button android:id="@+id/btnParLeft" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:text="◀" />
+                <Button android:id="@+id/btnParRight" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:text="▶" android:layout_marginStart="6dp" />
+                <Button android:id="@+id/btnParBoth" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:text="↔" android:layout_marginStart="6dp" />
+                <SeekBar android:id="@+id/seekParDist" android:layout_width="0dp" android:layout_weight="2" android:layout_height="wrap_content" android:max="500" android:progress="30" android:layout_marginStart="10dp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/dlg" android:layout_width="300dp" android:layout_height="wrap_content" android:layout_gravity="center" android:background="#FFFFFF" android:orientation="vertical" android:padding="16dp" android:visibility="gone">
+        <EditText android:id="@+id/dlgSize" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Размер" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/dlgDeg" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Градус" android:inputType="numberDecimal" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <Button android:id="@+id/dlgOk" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="ОК" />
+            <Button android:id="@+id/dlgSkip" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="Пропустить" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/dlgRect" android:layout_width="300dp" android:layout_height="wrap_content" android:layout_gravity="center" android:background="#FFFFFF" android:orientation="vertical" android:padding="16dp" android:visibility="gone">
+        <EditText android:id="@+id/dlgRectW" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Ширина" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/dlgRectH" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Высота" android:inputType="numberDecimal" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <Button android:id="@+id/dlgRectOk" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="ОК" />
+            <Button android:id="@+id/dlgRectSkip" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="Пропустить" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/dlgCircle" android:layout_width="300dp" android:layout_height="wrap_content" android:layout_gravity="center" android:background="#FFFFFF" android:orientation="vertical" android:padding="16dp" android:visibility="gone">
+        <EditText android:id="@+id/dlgCircleD" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Диаметр" android:inputType="numberDecimal" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <Button android:id="@+id/dlgCircleOk" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="ОК" />
+            <Button android:id="@+id/dlgCircleSkip" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="Пропустить" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/dlgAux" android:layout_width="300dp" android:layout_height="wrap_content" android:layout_gravity="center" android:background="#FFFFFF" android:orientation="vertical" android:padding="16dp" android:visibility="gone">
+        <EditText android:id="@+id/dlgAuxDeg" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Угол" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/dlgAuxDist" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Расстояние" android:inputType="numberDecimal" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <Button android:id="@+id/dlgAuxOk" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="ОК" />
+            <Button android:id="@+id/dlgAuxSkip" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:text="Пропустить" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/settingsScreen" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#FFFFFF" android:orientation="vertical" android:padding="16dp" android:visibility="gone">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <Button android:id="@+id/btnBackSettings" android:layout_width="wrap_content" android:layout_height="48dp" android:text="← Назад" />
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Настройки" android:textSize="22sp" android:textStyle="bold" android:gravity="center" />
+            <View android:layout_width="80dp" android:layout_height="1dp" />
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="Магнит" android:textSize="18sp" android:textStyle="bold" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="12dp">
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Магнит ВКЛ / ВЫКЛ" android:textSize="16sp" />
+            <Switch android:id="@+id/switchMagnet" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checked="true" />
+        </LinearLayout>
+        <TextView android:id="@+id/txtMagnetValue" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="Магнит: 30 px" android:textSize="16sp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="10" android:textSize="14sp" />
+            <SeekBar android:id="@+id/seekMagnet" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:max="140" android:progress="20" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="150" android:textSize="14sp" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

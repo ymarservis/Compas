@@ -1,0 +1,50 @@
+{
+  "allFiles": [
+    {
+      "file": "/storage/emulated/0/AndroidIDEProjects/Compas/app/src/main/res/layout/activity_main.xml",
+      "selection": {
+        "end": {
+          "column": 14,
+          "index": 19443,
+          "line": 133
+        },
+        "start": {
+          "column": 0,
+          "index": 0,
+          "line": 0
+        }
+      }
+    },
+    {
+      "file": "/storage/emulated/0/AndroidIDEProjects/Compas/app/src/main/java/com/ymar/compas/DrawingView.java",
+      "selection": {
+        "end": {
+          "column": 30,
+          "index": 7492,
+          "line": 146
+        },
+        "start": {
+          "column": 30,
+          "index": 7492,
+          "line": 146
+        }
+      }
+    },
+    {
+      "file": "/storage/emulated/0/AndroidIDEProjects/Compas/app/src/main/java/com/ymar/compas/MainActivity.java",
+      "selection": {
+        "end": {
+          "column": 1,
+          "index": 15402,
+          "line": 241
+        },
+        "start": {
+          "column": 0,
+          "index": 0,
+          "line": 0
+        }
+      }
+    }
+  ],
+  "selectedFile": "/storage/emulated/0/AndroidIDEProjects/Compas/app/src/main/java/com/ymar/compas/DrawingView.java"
+}
