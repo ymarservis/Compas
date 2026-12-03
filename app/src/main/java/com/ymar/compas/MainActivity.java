@@ -23,13 +23,15 @@ import java.util.ArrayList;
 
 public class MainActivity extends Activity {
     DrawingView view;
-    View panel, panelLine, panelRect, panelCircle, panelAux, panelParallel;
-    View menu, menuBg, settingsScreen, dlg, dlgRect, dlgCircle, dlgAux;
-    EditText sizeIn, degIn, rectWIn, rectHIn, circleDiamIn, parDistIn, auxDistIn, auxDegIn;
+    View panel, panelLine, panelRect, panelCircle, panelAux, panelParallel, panelChamfer, panelStamp;
+    View menu, menuBg, settingsScreen;
+    EditText sizeIn, degIn, rectWIn, rectHIn, circleDiamIn, parDistIn, auxDistIn, auxDegIn, chamferSizeIn;
     TextView tvParMeasure;
-    SeekBar seekParDist, seekMagnet;
+    SeekBar seekParDist, seekMagnet, seekChamfer;
     LinearLayout pAuxPar, pAuxAng;
     Button btnParLeft, btnParRight, btnParBoth;
+    CheckBox cbFixCircle, cbChamferRound;
+    Button btnCircleOk, btnCircleCancel;
     boolean inParallel = false;
     DrawingView.Line baseParallelLine = null;
     ArrayList<DrawingView.Line> previewLines = new ArrayList<>();
@@ -37,6 +39,9 @@ public class MainActivity extends Activity {
     int parSide = 0;
     boolean parBoth = false;
     boolean ignoreParText = false;
+    boolean ignoreSizeText = false;
+    boolean ignoreCircleText = false;
+    boolean ignoreChamferText = false;
     String pendingDXF = "";
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -49,14 +54,20 @@ public class MainActivity extends Activity {
         panelCircle = findViewById(R.id.panelCircle);
         panelAux = findViewById(R.id.panelAux);
         panelParallel = findViewById(R.id.panelParallel);
+        panelChamfer = findViewById(R.id.panelChamfer);
+        panelStamp = findViewById(R.id.panelStamp);
         menu = findViewById(R.id.menu);
         menuBg = findViewById(R.id.menuBg);
         settingsScreen = findViewById(R.id.settingsScreen);
-        dlg = findViewById(R.id.dlg); dlgRect = findViewById(R.id.dlgRect);
-        dlgCircle = findViewById(R.id.dlgCircle); dlgAux = findViewById(R.id.dlgAux);
         sizeIn = findViewById(R.id.sizeIn); degIn = findViewById(R.id.degIn);
         rectWIn = findViewById(R.id.rectWIn); rectHIn = findViewById(R.id.rectHIn);
         circleDiamIn = findViewById(R.id.circleDiamIn);
+        cbFixCircle = findViewById(R.id.cbFixCircle);
+        btnCircleOk = findViewById(R.id.btnCircleOk);
+        btnCircleCancel = findViewById(R.id.btnCircleCancel);
+        chamferSizeIn = findViewById(R.id.chamferSizeIn);
+        seekChamfer = findViewById(R.id.seekChamfer);
+        cbChamferRound = findViewById(R.id.cbChamferRound);
         parDistIn = findViewById(R.id.parDistIn); auxDistIn = findViewById(R.id.auxDistIn); auxDegIn = findViewById(R.id.auxDegIn);
         tvParMeasure = findViewById(R.id.tvParMeasure);
         seekParDist = findViewById(R.id.seekParDist); seekMagnet = findViewById(R.id.seekMagnet);
@@ -67,6 +78,93 @@ public class MainActivity extends Activity {
         CheckBox cbContinue = findViewById(R.id.cbContinue);
         cbStraight.setOnCheckedChangeListener((b,c) -> view.setStraight(c));
         cbContinue.setOnCheckedChangeListener((b,c) -> view.setContinueMode(c));
+
+        // --- КРУГ ---
+        cbFixCircle.setOnCheckedChangeListener((b,c) -> {
+            view.setCircleDiameterLocked(c);
+            btnCircleOk.setEnabled(!c);
+            btnCircleOk.setAlpha(c ? 0.3f : 1.0f);
+            if(c){
+                try{
+                    float d = Float.parseFloat(circleDiamIn.getText().toString());
+                    view.setPendingCircleDiameter(d);
+                    view.setPreviewCircleDiameter(d);
+                }catch(Exception ignored){}
+                Toast.makeText(this, "Режим фиксации: тапайте по точкам", Toast.LENGTH_SHORT).show();
+            } else {
+                view.cancelPreviewCircle();
+            }
+        });
+        btnCircleOk.setOnClickListener(v -> {
+            if(view.hasPreviewCircle()){
+                view.commitPreviewCircle();
+                if(!cbFixCircle.isChecked()){
+                    ignoreCircleText = true;
+                    circleDiamIn.setText("");
+                    ignoreCircleText = false;
+                }
+                Toast.makeText(this, "Круг зафиксирован", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, "Сначала нарисуйте круг", Toast.LENGTH_SHORT).show();
+            }
+        });
+        btnCircleCancel.setOnClickListener(v -> {
+            view.cancelPreviewCircle();
+            ignoreCircleText = true;
+            circleDiamIn.setText("");
+            ignoreCircleText = false;
+        });
+
+        // --- ФАСКА / СКРУГЛЕНИЕ ---
+        view.setChamferSize(10);
+        view.setChamferRounded(true);
+        seekChamfer.setProgress(10);
+        chamferSizeIn.setText("10");
+        cbChamferRound.setChecked(true);
+        cbChamferRound.setOnCheckedChangeListener((b,c) -> {
+            view.setChamferRounded(c);
+            view.invalidate();
+        });
+        chamferSizeIn.addTextChangedListener(simpleWatcher(() -> {
+            if(ignoreChamferText) return;
+            try{
+                float s = Float.parseFloat(chamferSizeIn.getText().toString());
+                if(s < 1) s = 1; if(s > 100) s = 100;
+                view.setChamferSize(s);
+                seekChamfer.setProgress((int)s);
+            }catch(Exception ignored){}
+        }));
+        seekChamfer.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            public void onProgressChanged(SeekBar s,int p,boolean f){
+                if(!f) return;
+                int v = Math.max(1, p);
+                view.setChamferSize(v);
+                ignoreChamferText = true;
+                chamferSizeIn.setText(String.valueOf(v));
+                ignoreChamferText = false;
+            }
+            public void onStartTrackingTouch(SeekBar s){} public void onStopTrackingTouch(SeekBar s){}
+        });
+        findViewById(R.id.btnChamferOk).setOnClickListener(v -> {
+            if(view.getChamferSelectedCount() < 2){
+                Toast.makeText(this, "Выберите 2 линии", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            boolean ok = view.applyChamfer();
+            if(ok){
+                Toast.makeText(this, cbChamferRound.isChecked() ? "Скругление готово" : "Фаска готова", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, "Линии параллельны или размер слишком большой", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        // --- ШТАМП: выход по X ---
+        findViewById(R.id.btnStampClose).setOnClickListener(v -> {
+            view.exitStampMode();
+            panelStamp.setVisibility(View.GONE);
+            panel.setVisibility(View.GONE);
+            view.setTool(0);
+        });
 
         findViewById(R.id.btnMenu).setOnClickListener(v -> {
             menu.setVisibility(View.VISIBLE); menuBg.setVisibility(View.VISIBLE);
@@ -91,6 +189,15 @@ public class MainActivity extends Activity {
         findViewById(R.id.btnRect).setOnClickListener(v -> { closeMenu.onClick(v); showPanel(2); });
         findViewById(R.id.btnCircle).setOnClickListener(v -> { closeMenu.onClick(v); showPanel(3); });
         findViewById(R.id.btnAux).setOnClickListener(v -> { closeMenu.onClick(v); showPanel(4); });
+        findViewById(R.id.btnChamfer).setOnClickListener(v -> { closeMenu.onClick(v); showPanel(5); });
+        findViewById(R.id.btnStamp).setOnClickListener(v -> {
+            closeMenu.onClick(v);
+            hideAllPanels();
+            view.setTool(0);
+            view.exitStampMode();
+            Intent i = new Intent(this, StampActivity.class);
+            startActivityForResult(i, 2001);
+        });
         findViewById(R.id.btnSettings).setOnClickListener(v -> { closeMenu.onClick(v); settingsScreen.setVisibility(View.VISIBLE); });
         findViewById(R.id.btnBackSettings).setOnClickListener(v -> settingsScreen.setVisibility(View.GONE));
         Switch swMagnet = findViewById(R.id.switchMagnet);
@@ -105,7 +212,7 @@ public class MainActivity extends Activity {
 
         View header = findViewById(R.id.panelHeader);
         View btnClosePanel = findViewById(R.id.btnClosePanel);
-        btnClosePanel.setOnClickListener(v -> { exitParallel(true, true); hideAllPanels(); view.setTool(0); });
+        btnClosePanel.setOnClickListener(v -> { exitParallel(true, true); hideAllPanels(); view.setTool(0); view.clearChamferSelection(); view.exitStampMode(); });
         final float[] downY = new float[1]; final float[] startTransY = new float[1];
         header.setOnTouchListener((v,e) -> {
             if(e.getAction()==MotionEvent.ACTION_DOWN){ downY[0]=e.getRawY(); startTransY[0]=panel.getTranslationY(); return true; }
@@ -147,12 +254,29 @@ public class MainActivity extends Activity {
 
         view.setOnActionListener(new DrawingView.OnActionListener(){
             @Override public void onLineDone(float len,float ang){
+                ignoreSizeText = true;
                 sizeIn.setText(String.valueOf((int)len));
                 degIn.setText(String.valueOf((int)ang));
+                ignoreSizeText = false;
             }
-            @Override public void onRectDone(float w,float h){ rectWIn.setText(String.valueOf((int)w)); rectHIn.setText(String.valueOf((int)h)); }
-            @Override public void onCircleDone(float d){ circleDiamIn.setText(String.valueOf((int)d)); }
+            @Override public void onRectDone(float w,float h){
+                ignoreSizeText = true;
+                rectWIn.setText(String.valueOf((int)w)); rectHIn.setText(String.valueOf((int)h));
+                ignoreSizeText = false;
+            }
+            @Override public void onCircleDone(float d){
+                ignoreCircleText = true;
+                circleDiamIn.setText(String.valueOf((int)d));
+                ignoreCircleText = false;
+            }
+            @Override public void onCirclePreview(float d){
+                if(ignoreCircleText) return;
+                ignoreCircleText = true;
+                circleDiamIn.setText(String.valueOf((int)d));
+                ignoreCircleText = false;
+            }
             @Override public void onAuxLineSelected(DrawingView.Line line){ enterParallel(line); }
+            @Override public void onStampPlaced(){}
         });
         view.setOnParallelListener((mm, side) -> {
             parDist = mm;
@@ -162,26 +286,72 @@ public class MainActivity extends Activity {
             tvParMeasure.setText((int)mm + " mm");
             updateParallelPreview();
         });
+
+        sizeIn.addTextChangedListener(simpleWatcher(() -> {
+            if(ignoreSizeText) return;
+            try{
+                float len = Float.parseFloat(sizeIn.getText().toString());
+                float ang = Float.parseFloat(degIn.getText().toString());
+                view.updateLastLine(len, ang);
+            }catch(Exception ignored){}
+        }));
+        degIn.addTextChangedListener(simpleWatcher(() -> {
+            if(ignoreSizeText) return;
+            try{
+                float len = Float.parseFloat(sizeIn.getText().toString());
+                float ang = Float.parseFloat(degIn.getText().toString());
+                view.updateLastLine(len, ang);
+            }catch(Exception ignored){}
+        }));
+        rectWIn.addTextChangedListener(simpleWatcher(() -> {
+            if(ignoreSizeText) return;
+            try{
+                float w = Float.parseFloat(rectWIn.getText().toString());
+                float h = Float.parseFloat(rectHIn.getText().toString());
+                view.updateLastRect(w, h);
+            }catch(Exception ignored){}
+        }));
+        rectHIn.addTextChangedListener(simpleWatcher(() -> {
+            if(ignoreSizeText) return;
+            try{
+                float w = Float.parseFloat(rectWIn.getText().toString());
+                float h = Float.parseFloat(rectHIn.getText().toString());
+                view.updateLastRect(w, h);
+            }catch(Exception ignored){}
+        }));
+        circleDiamIn.addTextChangedListener(simpleWatcher(() -> {
+            if(ignoreCircleText) return;
+            try{
+                float d = Float.parseFloat(circleDiamIn.getText().toString());
+                if(view.hasPreviewCircle()){
+                    view.setPreviewCircleDiameter(d);
+                } else {
+                    view.setPendingCircleDiameter(d);
+                }
+            }catch(Exception ignored){}
+        }));
     }
 
     private void setupFolder(int titleId,int bodyId){ View t=findViewById(titleId); View b=findViewById(bodyId); t.setOnClickListener(v->b.setVisibility(b.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE)); }
     private TextWatcher simpleWatcher(Runnable r){ return new TextWatcher(){ public void beforeTextChanged(CharSequence s,int st,int c,int a){} public void onTextChanged(CharSequence s,int st,int b,int c){ r.run(); } public void afterTextChanged(Editable s){} }; }
-    void hideAllPanels(){ panel.setVisibility(View.GONE); panelLine.setVisibility(View.GONE); panelRect.setVisibility(View.GONE); panelCircle.setVisibility(View.GONE); panelAux.setVisibility(View.GONE); panelParallel.setVisibility(View.GONE); }
+    void hideAllPanels(){ panel.setVisibility(View.GONE); panelLine.setVisibility(View.GONE); panelRect.setVisibility(View.GONE); panelCircle.setVisibility(View.GONE); panelAux.setVisibility(View.GONE); panelParallel.setVisibility(View.GONE); panelChamfer.setVisibility(View.GONE); panelStamp.setVisibility(View.GONE); }
     void showPanel(int tool){
         panel.setVisibility(View.VISIBLE); panel.setTranslationY(0);
-        panelLine.setVisibility(View.GONE); panelRect.setVisibility(View.GONE); panelCircle.setVisibility(View.GONE); panelAux.setVisibility(View.GONE); panelParallel.setVisibility(View.GONE);
+        panelLine.setVisibility(View.GONE); panelRect.setVisibility(View.GONE); panelCircle.setVisibility(View.GONE); panelAux.setVisibility(View.GONE); panelParallel.setVisibility(View.GONE); panelChamfer.setVisibility(View.GONE); panelStamp.setVisibility(View.GONE);
         view.setTool(tool);
+        view.exitStampMode();
         if(tool==1) panelLine.setVisibility(View.VISIBLE);
         if(tool==2) panelRect.setVisibility(View.VISIBLE);
         if(tool==3) panelCircle.setVisibility(View.VISIBLE);
         if(tool==4){ panelAux.setVisibility(View.VISIBLE); view.setAuxMode(DrawingView.AUX_V); }
+        if(tool==5){ panelChamfer.setVisibility(View.VISIBLE); view.clearChamferSelection(); }
     }
     void enterParallel(DrawingView.Line base){
         inParallel=true; baseParallelLine=base; parDist=30; parSide=0; parBoth=false;
         ignoreParText=true; parDistIn.setText("30"); ignoreParText=false;
         seekParDist.setProgress(30); tvParMeasure.setText("30 mm");
         panel.setVisibility(View.VISIBLE); panel.setTranslationY(0);
-        panelLine.setVisibility(View.GONE); panelRect.setVisibility(View.GONE); panelCircle.setVisibility(View.GONE); panelAux.setVisibility(View.GONE);
+        panelLine.setVisibility(View.GONE); panelRect.setVisibility(View.GONE); panelCircle.setVisibility(View.GONE); panelAux.setVisibility(View.GONE); panelChamfer.setVisibility(View.GONE); panelStamp.setVisibility(View.GONE);
         panelParallel.setVisibility(View.VISIBLE);
         view.setHandMode(false);
         Button handBtn = findViewById(R.id.btnHand); handBtn.setText("Рука");
@@ -218,6 +388,8 @@ public class MainActivity extends Activity {
             panelLine.setVisibility(View.GONE); panelRect.setVisibility(View.GONE); panelCircle.setVisibility(View.GONE);
             panelAux.setVisibility(View.VISIBLE);
             panelParallel.setVisibility(View.GONE);
+            panelChamfer.setVisibility(View.GONE);
+            panelStamp.setVisibility(View.GONE);
             view.setTool(4);
             view.setAuxMode(DrawingView.AUX_PARALLEL);
             pAuxPar.setVisibility(View.VISIBLE);
@@ -234,6 +406,21 @@ public class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int req,int res,Intent data){
         super.onActivityResult(req,res,data);
+        if(req==2001 && res==RESULT_OK && data!=null){
+            String s = data.getStringExtra("stamp");
+            DrawingView.StampTemplate t = DrawingView.stampFromString(s);
+            if(!t.isEmpty()){
+                view.enterStampMode(t);
+                panel.setVisibility(View.VISIBLE);
+                panel.setTranslationY(0);
+                panelLine.setVisibility(View.GONE); panelRect.setVisibility(View.GONE);
+                panelCircle.setVisibility(View.GONE); panelAux.setVisibility(View.GONE);
+                panelParallel.setVisibility(View.GONE); panelChamfer.setVisibility(View.GONE);
+                panelStamp.setVisibility(View.VISIBLE);
+                Toast.makeText(this, "Штамп готов! Тапайте по точкам - ставится сколько хотите", Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
         if(req==1001&&res==RESULT_OK&&data!=null){
             Uri uri=data.getData();
             try(OutputStream os=getContentResolver().openOutputStream(uri)){ os.write(pendingDXF.getBytes()); Toast.makeText(this,"Сохранено",Toast.LENGTH_SHORT).show(); }catch(Exception e){ Toast.makeText(this,"Ошибка сохранения",Toast.LENGTH_SHORT).show(); }

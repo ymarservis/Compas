@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="#FFFFFF">
+    <com.ymar.compas.DrawingView android:id="@+id/stampDrawView" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|center_horizontal" android:layout_marginTop="8dp" android:text="✒️ Редактор штампа" android:textSize="18sp" android:textStyle="bold" android:background="#AAFFFFFF" android:padding="6dp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="top" android:orientation="horizontal" android:layout_marginTop="48dp" android:padding="6dp">
+        <Button android:id="@+id/btnStampLine" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:text="Линия" />
+        <Button android:id="@+id/btnStampRect" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:text="Прям." />
+        <Button android:id="@+id/btnStampCircle" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:text="Круг" />
+        <Button android:id="@+id/btnStampAux" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:text="Вспом." />
+        <Button android:id="@+id/btnStampChamfer" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:text="Фаска" />
+        <Button android:id="@+id/btnStampClear" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:text="Очистить" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:background="#1E2433" android:orientation="vertical" android:padding="10dp">
+        <LinearLayout android:id="@+id/stampPanelLine" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <CheckBox android:id="@+id/cbStampStraight" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Только прямо" android:textColor="#FFFFFF" android:buttonTint="#8BE9FF" />
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Рисуйте штамп" android:textColor="#8BE9FF" android:gravity="center" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/stampPanelRect" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Рисуйте прямоугольник" android:textColor="#8BE9FF" /></LinearLayout>
+        <LinearLayout android:id="@+id/stampPanelCircle" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Рисуйте круг" android:textColor="#8BE9FF" /></LinearLayout>
+        <LinearLayout android:id="@+id/stampPanelAux" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Вспомогательная - тапните по полю" android:textColor="#8BE9FF" /></LinearLayout>
+        <LinearLayout android:id="@+id/stampPanelChamfer" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" android:gravity="center_vertical"><TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Выберите 2 линии, потом OK" android:textColor="#8BE9FF" /><Button android:id="@+id/btnStampChamferOk" android:layout_width="56dp" android:layout_height="48dp" android:text="✓" android:background="#00E676" /></LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="10dp">
+            <Button android:id="@+id/btnStampPoint" android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp" android:text="📍 Точка вставки" android:background="#FFC107" />
+            <Button android:id="@+id/btnStampOk" android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp" android:text="✓ OK" android:background="#00E676" android:layout_marginStart="8dp" />
+            <Button android:id="@+id/btnStampClose" android:layout_width="56dp" android:layout_height="52dp" android:text="✕" android:background="#FF5252" android:layout_marginStart="8dp" />
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="1. Нарисуйте геометрию  2. Нажмите «Точка вставки» и тапните по центру  3. Нажмите OK" android:textColor="#AAAAAA" android:textSize="12sp" />
+    </LinearLayout>
+</FrameLayout>
