@@ -23,11 +23,11 @@ import java.util.ArrayList;
 
 public class MainActivity extends Activity {
     DrawingView view;
-    View panel, panelLine, panelRect, panelCircle, panelAux, panelParallel, panelChamfer, panelStamp;
+    View panel, panelLine, panelRect, panelCircle, panelAux, panelParallel, panelChamfer, panelTrimIntersect, panelStamp;
     View menu, menuBg, settingsScreen;
     EditText sizeIn, degIn, rectWIn, rectHIn, circleDiamIn, parDistIn, auxDistIn, auxDegIn, chamferSizeIn;
-    TextView tvParMeasure;
-    SeekBar seekParDist, seekMagnet, seekChamfer;
+    TextView tvParMeasure, tvTrimInfo;
+    SeekBar seekParDist, seekMagnet, seekChamfer, seekTrimSnap, seekTrimOffsetY;
     LinearLayout pAuxPar, pAuxAng;
     Button btnParLeft, btnParRight, btnParBoth;
     CheckBox cbFixCircle, cbChamferRound;
@@ -42,6 +42,8 @@ public class MainActivity extends Activity {
     boolean ignoreSizeText = false;
     boolean ignoreCircleText = false;
     boolean ignoreChamferText = false;
+    int trimSnap = 15;
+    int trimOffsetY = 0;
     String pendingDXF = "";
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -55,6 +57,7 @@ public class MainActivity extends Activity {
         panelAux = findViewById(R.id.panelAux);
         panelParallel = findViewById(R.id.panelParallel);
         panelChamfer = findViewById(R.id.panelChamfer);
+        panelTrimIntersect = findViewById(R.id.panelTrimIntersect);
         panelStamp = findViewById(R.id.panelStamp);
         menu = findViewById(R.id.menu);
         menuBg = findViewById(R.id.menuBg);
@@ -68,18 +71,28 @@ public class MainActivity extends Activity {
         chamferSizeIn = findViewById(R.id.chamferSizeIn);
         seekChamfer = findViewById(R.id.seekChamfer);
         cbChamferRound = findViewById(R.id.cbChamferRound);
+        tvTrimInfo = findViewById(R.id.tvTrimInfo);
+        seekTrimSnap = findViewById(R.id.seekTrimSnap);
+        seekTrimOffsetY = findViewById(R.id.seekTrimOffsetY);
         parDistIn = findViewById(R.id.parDistIn); auxDistIn = findViewById(R.id.auxDistIn); auxDegIn = findViewById(R.id.auxDegIn);
         tvParMeasure = findViewById(R.id.tvParMeasure);
         seekParDist = findViewById(R.id.seekParDist); seekMagnet = findViewById(R.id.seekMagnet);
         pAuxPar = findViewById(R.id.pAuxPar); pAuxAng = findViewById(R.id.pAuxAng);
         btnParLeft = findViewById(R.id.btnParLeft); btnParRight = findViewById(R.id.btnParRight); btnParBoth = findViewById(R.id.btnParBoth);
 
+        // Undo / Redo
+        findViewById(R.id.btnUndo).setOnClickListener(v -> {
+            if(!view.undo()) Toast.makeText(this, "Нечего отменять", Toast.LENGTH_SHORT).show();
+        });
+        findViewById(R.id.btnRedo).setOnClickListener(v -> {
+            if(!view.redo()) Toast.makeText(this, "Нечего возвращать", Toast.LENGTH_SHORT).show();
+        });
+
         CheckBox cbStraight = findViewById(R.id.cbStraight);
         CheckBox cbContinue = findViewById(R.id.cbContinue);
         cbStraight.setOnCheckedChangeListener((b,c) -> view.setStraight(c));
         cbContinue.setOnCheckedChangeListener((b,c) -> view.setContinueMode(c));
 
-        // --- КРУГ ---
         cbFixCircle.setOnCheckedChangeListener((b,c) -> {
             view.setCircleDiameterLocked(c);
             btnCircleOk.setEnabled(!c);
@@ -115,7 +128,6 @@ public class MainActivity extends Activity {
             ignoreCircleText = false;
         });
 
-        // --- ФАСКА / СКРУГЛЕНИЕ ---
         view.setChamferSize(10);
         view.setChamferRounded(true);
         seekChamfer.setProgress(10);
@@ -158,7 +170,34 @@ public class MainActivity extends Activity {
             }
         });
 
-        // --- ШТАМП: выход по X ---
+        // Удалить по пересечению
+        trimSnap = 15;
+        trimOffsetY = 0;
+        view.setTrimSnapRadius(trimSnap);
+        view.setTrimTouchOffsetY(trimOffsetY);
+        seekTrimSnap.setMax(99);
+        seekTrimSnap.setProgress(trimSnap - 1);
+        seekTrimOffsetY.setMax(100);
+        seekTrimOffsetY.setProgress(50);
+        updateTrimLabel();
+
+        seekTrimSnap.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            public void onProgressChanged(SeekBar s, int p, boolean f){
+                trimSnap = Math.max(1, Math.min(100, p + 1));
+                view.setTrimSnapRadius(trimSnap);
+                updateTrimLabel();
+            }
+            public void onStartTrackingTouch(SeekBar s){} public void onStopTrackingTouch(SeekBar s){}
+        });
+        seekTrimOffsetY.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            public void onProgressChanged(SeekBar s, int p, boolean f){
+                trimOffsetY = p - 50;
+                view.setTrimTouchOffsetY(trimOffsetY);
+                updateTrimLabel();
+            }
+            public void onStartTrackingTouch(SeekBar s){} public void onStopTrackingTouch(SeekBar s){}
+        });
+
         findViewById(R.id.btnStampClose).setOnClickListener(v -> {
             view.exitStampMode();
             panelStamp.setVisibility(View.GONE);
@@ -190,6 +229,7 @@ public class MainActivity extends Activity {
         findViewById(R.id.btnCircle).setOnClickListener(v -> { closeMenu.onClick(v); showPanel(3); });
         findViewById(R.id.btnAux).setOnClickListener(v -> { closeMenu.onClick(v); showPanel(4); });
         findViewById(R.id.btnChamfer).setOnClickListener(v -> { closeMenu.onClick(v); showPanel(5); });
+        findViewById(R.id.btnTrimIntersect).setOnClickListener(v -> { closeMenu.onClick(v); showPanel(6); });
         findViewById(R.id.btnStamp).setOnClickListener(v -> {
             closeMenu.onClick(v);
             hideAllPanels();
@@ -235,7 +275,13 @@ public class MainActivity extends Activity {
         findViewById(R.id.btnAuxParallel).setOnClickListener(v->{ view.setAuxMode(DrawingView.AUX_PARALLEL); pAuxPar.setVisibility(View.VISIBLE); pAuxAng.setVisibility(View.GONE); });
         findViewById(R.id.btnAuxPerp).setOnClickListener(v->{ view.setAuxMode(DrawingView.AUX_PERP); pAuxPar.setVisibility(View.GONE); pAuxAng.setVisibility(View.GONE); });
         findViewById(R.id.btnAuxPointAngle).setOnClickListener(v->{ view.setAuxMode(DrawingView.AUX_ANGLE); pAuxPar.setVisibility(View.GONE); pAuxAng.setVisibility(View.VISIBLE); });
-        auxDistIn.addTextChangedListener(simpleWatcher(()->{ try{ view.setAuxDist(Float.parseFloat(auxDistIn.getText().toString())); }catch(Exception ignored){} }));
+        auxDistIn.addTextChangedListener(simpleWatcher(()->{
+            try{
+                float d = Float.parseFloat(auxDistIn.getText().toString());
+                view.setAuxDist(d);
+                parDist = d;
+            }catch(Exception ignored){}
+        }));
         auxDegIn.addTextChangedListener(simpleWatcher(()->{ try{ view.setAuxAngle(Float.parseFloat(auxDegIn.getText().toString())); }catch(Exception ignored){} }));
 
         btnParLeft.setOnClickListener(v->setParSide(-1));
@@ -332,26 +378,35 @@ public class MainActivity extends Activity {
         }));
     }
 
+    private void updateTrimLabel(){
+        if(tvTrimInfo != null){
+            tvTrimInfo.setText("Прилипание: " + trimSnap + "  |  Сдвиг Y: " + trimOffsetY);
+        }
+    }
     private void setupFolder(int titleId,int bodyId){ View t=findViewById(titleId); View b=findViewById(bodyId); t.setOnClickListener(v->b.setVisibility(b.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE)); }
     private TextWatcher simpleWatcher(Runnable r){ return new TextWatcher(){ public void beforeTextChanged(CharSequence s,int st,int c,int a){} public void onTextChanged(CharSequence s,int st,int b,int c){ r.run(); } public void afterTextChanged(Editable s){} }; }
-    void hideAllPanels(){ panel.setVisibility(View.GONE); panelLine.setVisibility(View.GONE); panelRect.setVisibility(View.GONE); panelCircle.setVisibility(View.GONE); panelAux.setVisibility(View.GONE); panelParallel.setVisibility(View.GONE); panelChamfer.setVisibility(View.GONE); panelStamp.setVisibility(View.GONE); }
+    void hideAllPanels(){ panel.setVisibility(View.GONE); panelLine.setVisibility(View.GONE); panelRect.setVisibility(View.GONE); panelCircle.setVisibility(View.GONE); panelAux.setVisibility(View.GONE); panelParallel.setVisibility(View.GONE); panelChamfer.setVisibility(View.GONE); panelTrimIntersect.setVisibility(View.GONE); panelStamp.setVisibility(View.GONE); }
     void showPanel(int tool){
         panel.setVisibility(View.VISIBLE); panel.setTranslationY(0);
-        panelLine.setVisibility(View.GONE); panelRect.setVisibility(View.GONE); panelCircle.setVisibility(View.GONE); panelAux.setVisibility(View.GONE); panelParallel.setVisibility(View.GONE); panelChamfer.setVisibility(View.GONE); panelStamp.setVisibility(View.GONE);
+        panelLine.setVisibility(View.GONE); panelRect.setVisibility(View.GONE); panelCircle.setVisibility(View.GONE); panelAux.setVisibility(View.GONE); panelParallel.setVisibility(View.GONE); panelChamfer.setVisibility(View.GONE); panelTrimIntersect.setVisibility(View.GONE); panelStamp.setVisibility(View.GONE);
         view.setTool(tool);
         view.exitStampMode();
         if(tool==1) panelLine.setVisibility(View.VISIBLE);
         if(tool==2) panelRect.setVisibility(View.VISIBLE);
         if(tool==3) panelCircle.setVisibility(View.VISIBLE);
-        if(tool==4){ panelAux.setVisibility(View.VISIBLE); view.setAuxMode(DrawingView.AUX_V); }
+        if(tool==4){ panelAux.setVisibility(View.VISIBLE); view.setAuxMode(DrawingView.AUX_V); pAuxPar.setVisibility(View.GONE); pAuxAng.setVisibility(View.GONE); }
         if(tool==5){ panelChamfer.setVisibility(View.VISIBLE); view.clearChamferSelection(); }
+        if(tool==6) panelTrimIntersect.setVisibility(View.VISIBLE);
     }
     void enterParallel(DrawingView.Line base){
-        inParallel=true; baseParallelLine=base; parDist=30; parSide=0; parBoth=false;
-        ignoreParText=true; parDistIn.setText("30"); ignoreParText=false;
-        seekParDist.setProgress(30); tvParMeasure.setText("30 mm");
+        inParallel=true; baseParallelLine=base;
+        try{ parDist = Float.parseFloat(auxDistIn.getText().toString()); }catch(Exception e){ parDist = 30f; }
+        if(parDist < 1) parDist = 30f;
+        parSide=0; parBoth=true;
+        ignoreParText=true; parDistIn.setText(String.valueOf((int)parDist)); ignoreParText=false;
+        seekParDist.setProgress((int)Math.min(500, parDist)); tvParMeasure.setText((int)parDist + " mm");
         panel.setVisibility(View.VISIBLE); panel.setTranslationY(0);
-        panelLine.setVisibility(View.GONE); panelRect.setVisibility(View.GONE); panelCircle.setVisibility(View.GONE); panelAux.setVisibility(View.GONE); panelChamfer.setVisibility(View.GONE); panelStamp.setVisibility(View.GONE);
+        panelLine.setVisibility(View.GONE); panelRect.setVisibility(View.GONE); panelCircle.setVisibility(View.GONE); panelAux.setVisibility(View.GONE); panelChamfer.setVisibility(View.GONE); panelTrimIntersect.setVisibility(View.GONE); panelStamp.setVisibility(View.GONE);
         panelParallel.setVisibility(View.VISIBLE);
         view.setHandMode(false);
         Button handBtn = findViewById(R.id.btnHand); handBtn.setText("Рука");
@@ -389,6 +444,7 @@ public class MainActivity extends Activity {
             panelAux.setVisibility(View.VISIBLE);
             panelParallel.setVisibility(View.GONE);
             panelChamfer.setVisibility(View.GONE);
+            panelTrimIntersect.setVisibility(View.GONE);
             panelStamp.setVisibility(View.GONE);
             view.setTool(4);
             view.setAuxMode(DrawingView.AUX_PARALLEL);
@@ -408,14 +464,19 @@ public class MainActivity extends Activity {
         super.onActivityResult(req,res,data);
         if(req==2001 && res==RESULT_OK && data!=null){
             String s = data.getStringExtra("stamp");
+            boolean replaceOnDrawing = data.getBooleanExtra("replaceOnDrawing", false);
             DrawingView.StampTemplate t = DrawingView.stampFromString(s);
             if(!t.isEmpty()){
+                if(replaceOnDrawing){
+                    view.replaceAllStamps(t);
+                    Toast.makeText(this, "Штамп обновлён на чертеже", Toast.LENGTH_SHORT).show();
+                }
                 view.enterStampMode(t);
                 panel.setVisibility(View.VISIBLE);
                 panel.setTranslationY(0);
                 panelLine.setVisibility(View.GONE); panelRect.setVisibility(View.GONE);
                 panelCircle.setVisibility(View.GONE); panelAux.setVisibility(View.GONE);
-                panelParallel.setVisibility(View.GONE); panelChamfer.setVisibility(View.GONE);
+                panelParallel.setVisibility(View.GONE); panelChamfer.setVisibility(View.GONE); panelTrimIntersect.setVisibility(View.GONE);
                 panelStamp.setVisibility(View.VISIBLE);
                 Toast.makeText(this, "Штамп готов! Тапайте по точкам - ставится сколько хотите", Toast.LENGTH_LONG).show();
             }

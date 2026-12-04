@@ -1,17 +1,32 @@
 {
   "allFiles": [
     {
-      "file": "/storage/emulated/0/AndroidIDEProjects/Compas/app/src/main/java/com/ymar/compas/StampActivity.java",
+      "file": "/storage/emulated/0/AndroidIDEProjects/Compas/app/src/main/java/com/ymar/compas/MainActivity.java",
       "selection": {
         "end": {
-          "column": 1,
-          "index": 4106,
-          "line": 89
+          "column": 0,
+          "index": 26910,
+          "line": 490
         },
         "start": {
           "column": 0,
-          "index": 0,
-          "line": 0
+          "index": 26910,
+          "line": 490
+        }
+      }
+    },
+    {
+      "file": "/storage/emulated/0/AndroidIDEProjects/Compas/app/src/main/java/com/ymar/compas/StampActivity.java",
+      "selection": {
+        "end": {
+          "column": 0,
+          "index": 24585,
+          "line": 548
+        },
+        "start": {
+          "column": 0,
+          "index": 24585,
+          "line": 548
         }
       }
     },
@@ -19,29 +34,14 @@
       "file": "/storage/emulated/0/AndroidIDEProjects/Compas/app/src/main/java/com/ymar/compas/DrawingView.java",
       "selection": {
         "end": {
-          "column": 1,
-          "index": 31903,
-          "line": 314
+          "column": 0,
+          "index": 61218,
+          "line": 1053
         },
         "start": {
           "column": 0,
-          "index": 0,
-          "line": 0
-        }
-      }
-    },
-    {
-      "file": "/storage/emulated/0/AndroidIDEProjects/Compas/app/src/main/java/com/ymar/compas/MainActivity.java",
-      "selection": {
-        "end": {
-          "column": 1,
-          "index": 23820,
-          "line": 428
-        },
-        "start": {
-          "column": 0,
-          "index": 0,
-          "line": 0
+          "index": 61218,
+          "line": 1053
         }
       }
     },
@@ -49,14 +49,14 @@
       "file": "/storage/emulated/0/AndroidIDEProjects/Compas/app/src/main/res/layout/activity_main.xml",
       "selection": {
         "end": {
-          "column": 14,
-          "index": 18405,
-          "line": 121
+          "column": 0,
+          "index": 29478,
+          "line": 805
         },
         "start": {
           "column": 0,
-          "index": 0,
-          "line": 0
+          "index": 29478,
+          "line": 805
         }
       }
     },
@@ -64,17 +64,17 @@
       "file": "/storage/emulated/0/AndroidIDEProjects/Compas/app/src/main/res/layout/activity_stamp.xml",
       "selection": {
         "end": {
-          "column": 14,
-          "index": 5252,
-          "line": 29
+          "column": 0,
+          "index": 25804,
+          "line": 689
         },
         "start": {
           "column": 0,
-          "index": 0,
-          "line": 0
+          "index": 25804,
+          "line": 689
         }
       }
     }
   ],
-  "selectedFile": "/storage/emulated/0/AndroidIDEProjects/Compas/app/src/main/java/com/ymar/compas/DrawingView.java"
+  "selectedFile": "/storage/emulated/0/AndroidIDEProjects/Compas/app/src/main/java/com/ymar/compas/StampActivity.java"
 }
