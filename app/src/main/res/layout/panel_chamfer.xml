@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/panelChamfer"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <EditText
+            android:id="@+id/chamferSizeIn"
+            android:layout_width="70dp"
+            android:layout_height="48dp"
+            android:background="#2A3248"
+            android:gravity="center"
+            android:inputType="numberDecimal"
+            android:padding="10dp"
+            android:text="10"
+            android:textColor="#FFFFFF" />
+
+        <SeekBar
+            android:id="@+id/seekChamfer"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:layout_weight="1"
+            android:max="100"
+            android:progress="10" />
+
+        <Button
+            android:id="@+id/btnChamferOk"
+            android:layout_width="56dp"
+            android:layout_height="48dp"
+            android:background="#00E676"
+            android:text="✓"
+            android:textSize="22sp" />
+    </LinearLayout>
+
+    <CheckBox
+        android:id="@+id/cbChamferRound"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:buttonTint="#8BE9FF"
+        android:checked="true"
+        android:text="Скругление"
+        android:textColor="#FFFFFF" />
+</LinearLayout>

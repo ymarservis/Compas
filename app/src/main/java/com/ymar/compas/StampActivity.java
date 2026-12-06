@@ -43,7 +43,8 @@ public class StampActivity extends Activity {
     int trimSnap = 15;
     int trimOffsetY = 0;
 
-    @Override protected void onCreate(Bundle savedInstanceState) {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_stamp);
         view = findViewById(R.id.stampDrawView);
@@ -95,10 +96,10 @@ public class StampActivity extends Activity {
 
         // Undo / Redo
         findViewById(R.id.btnStampUndo).setOnClickListener(v -> {
-            if(!view.undo()) Toast.makeText(this, "Нечего отменять", Toast.LENGTH_SHORT).show();
+            if (!view.undo()) Toast.makeText(this, "Нечего отменять", Toast.LENGTH_SHORT).show();
         });
         findViewById(R.id.btnStampRedo).setOnClickListener(v -> {
-            if(!view.redo()) Toast.makeText(this, "Нечего возвращать", Toast.LENGTH_SHORT).show();
+            if (!view.redo()) Toast.makeText(this, "Нечего возвращать", Toast.LENGTH_SHORT).show();
         });
 
         // Шторка
@@ -130,18 +131,18 @@ public class StampActivity extends Activity {
         final float[] downY = new float[1];
         final float[] startTransY = new float[1];
         header.setOnTouchListener((v, e) -> {
-            if(e.getAction() == MotionEvent.ACTION_DOWN){ downY[0] = e.getRawY(); startTransY[0] = panel.getTranslationY(); return true; }
-            if(e.getAction() == MotionEvent.ACTION_MOVE){
+            if (e.getAction() == MotionEvent.ACTION_DOWN) { downY[0] = e.getRawY(); startTransY[0] = panel.getTranslationY(); return true; }
+            if (e.getAction() == MotionEvent.ACTION_MOVE) {
                 float newY = startTransY[0] + (e.getRawY() - downY[0]);
-                if(newY < 0) newY = 0;
-                if(newY > panel.getHeight() - 40) newY = panel.getHeight() - 40;
+                if (newY < 0) newY = 0;
+                if (newY > panel.getHeight() - 40) newY = panel.getHeight() - 40;
                 panel.setTranslationY(newY);
                 return true;
             }
-            if(e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL){
+            if (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL) {
                 float cur = panel.getTranslationY();
                 float h = panel.getHeight();
-                if(cur > h * 0.5f) panel.animate().translationY(h - 40).setDuration(200).start();
+                if (cur > h * 0.5f) panel.animate().translationY(h - 40).setDuration(200).start();
                 else panel.animate().translationY(0).setDuration(200).start();
                 return true;
             }
@@ -168,27 +169,28 @@ public class StampActivity extends Activity {
 
         CheckBox cbStraight = findViewById(R.id.cbStampStraight);
         CheckBox cbContinue = findViewById(R.id.cbStampContinue);
-        cbStraight.setOnCheckedChangeListener((b,c) -> view.setStraight(c));
-        cbContinue.setOnCheckedChangeListener((b,c) -> view.setContinueMode(c));
+        cbStraight.setOnCheckedChangeListener((b, c) -> view.setStraight(c));
+        cbContinue.setOnCheckedChangeListener((b, c) -> view.setContinueMode(c));
 
-        cbFixCircle.setOnCheckedChangeListener((b,c) -> {
+        cbFixCircle.setOnCheckedChangeListener((b, c) -> {
             view.setCircleDiameterLocked(c);
             btnCircleOk.setEnabled(!c);
             btnCircleOk.setAlpha(c ? 0.3f : 1.0f);
-            if(c){
-                try{
+            if (c) {
+                try {
                     float d = Float.parseFloat(circleDiamIn.getText().toString());
                     view.setPendingCircleDiameter(d);
                     view.setPreviewCircleDiameter(d);
-                }catch(Exception ignored){}
+                } catch (Exception ignored) {
+                }
             } else {
                 view.cancelPreviewCircle();
             }
         });
         btnCircleOk.setOnClickListener(v -> {
-            if(view.hasPreviewCircle()){
+            if (view.hasPreviewCircle()) {
                 view.commitPreviewCircle();
-                if(!cbFixCircle.isChecked()){
+                if (!cbFixCircle.isChecked()) {
                     ignoreCircleText = true;
                     circleDiamIn.setText("");
                     ignoreCircleText = false;
@@ -209,29 +211,36 @@ public class StampActivity extends Activity {
         findViewById(R.id.btnStampAuxPerp).setOnClickListener(v -> { view.setAuxMode(DrawingView.AUX_PERP); pAuxPar.setVisibility(View.GONE); pAuxAng.setVisibility(View.GONE); });
         findViewById(R.id.btnStampAuxPointAngle).setOnClickListener(v -> { view.setAuxMode(DrawingView.AUX_ANGLE); pAuxPar.setVisibility(View.GONE); pAuxAng.setVisibility(View.VISIBLE); });
         auxDistIn.addTextChangedListener(simpleWatcher(() -> {
-            try{
+            try {
                 float d = Float.parseFloat(auxDistIn.getText().toString());
                 view.setAuxDist(d);
                 parDist = d;
-            }catch(Exception ignored){}
+            } catch (Exception ignored) {
+            }
         }));
-        auxDegIn.addTextChangedListener(simpleWatcher(() -> { try{ view.setAuxAngle(Float.parseFloat(auxDegIn.getText().toString())); }catch(Exception ignored){} }));
+        auxDegIn.addTextChangedListener(simpleWatcher(() -> {
+            try {
+                view.setAuxAngle(Float.parseFloat(auxDegIn.getText().toString()));
+            } catch (Exception ignored) {
+            }
+        }));
 
         btnParLeft.setOnClickListener(v -> setParSide(-1));
         btnParRight.setOnClickListener(v -> setParSide(1));
         btnParBoth.setOnClickListener(v -> setParSide(0));
         parDistIn.addTextChangedListener(simpleWatcher(() -> {
-            if(ignoreParText) return;
-            try{
+            if (ignoreParText) return;
+            try {
                 parDist = Float.parseFloat(parDistIn.getText().toString());
-                seekParDist.setProgress((int)parDist);
-                tvParMeasure.setText((int)parDist + " mm");
+                seekParDist.setProgress((int) parDist);
+                tvParMeasure.setText((int) parDist + " mm");
                 updateParallelPreview();
-            }catch(Exception ignored){}
+            } catch (Exception ignored) {
+            }
         }));
-        seekParDist.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
-            public void onProgressChanged(SeekBar s, int p, boolean f){
-                if(f){
+        seekParDist.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar s, int p, boolean f) {
+                if (f) {
                     parDist = p;
                     ignoreParText = true;
                     parDistIn.setText(String.valueOf(p));
@@ -240,7 +249,8 @@ public class StampActivity extends Activity {
                     updateParallelPreview();
                 }
             }
-            public void onStartTrackingTouch(SeekBar s){} public void onStopTrackingTouch(SeekBar s){}
+            public void onStartTrackingTouch(SeekBar s) {}
+            public void onStopTrackingTouch(SeekBar s) {}
         });
         findViewById(R.id.btnStampParOk).setOnClickListener(v -> exitParallel(false, false));
         findViewById(R.id.btnStampParCancel).setOnClickListener(v -> exitParallel(true, false));
@@ -251,29 +261,32 @@ public class StampActivity extends Activity {
         seekChamfer.setProgress(10);
         chamferSizeIn.setText("10");
         cbChamferRound.setChecked(true);
-        cbChamferRound.setOnCheckedChangeListener((b,c) -> { view.setChamferRounded(c); view.invalidate(); });
+        cbChamferRound.setOnCheckedChangeListener((b, c) -> { view.setChamferRounded(c); view.invalidate(); });
         chamferSizeIn.addTextChangedListener(simpleWatcher(() -> {
-            if(ignoreChamferText) return;
-            try{
+            if (ignoreChamferText) return;
+            try {
                 float s = Float.parseFloat(chamferSizeIn.getText().toString());
-                if(s < 1) s = 1; if(s > 100) s = 100;
+                if (s < 1) s = 1;
+                if (s > 100) s = 100;
                 view.setChamferSize(s);
-                seekChamfer.setProgress((int)s);
-            }catch(Exception ignored){}
+                seekChamfer.setProgress((int) s);
+            } catch (Exception ignored) {
+            }
         }));
-        seekChamfer.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
-            public void onProgressChanged(SeekBar s,int p,boolean f){
-                if(!f) return;
+        seekChamfer.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar s, int p, boolean f) {
+                if (!f) return;
                 int v = Math.max(1, p);
                 view.setChamferSize(v);
                 ignoreChamferText = true;
                 chamferSizeIn.setText(String.valueOf(v));
                 ignoreChamferText = false;
             }
-            public void onStartTrackingTouch(SeekBar s){} public void onStopTrackingTouch(SeekBar s){}
+            public void onStartTrackingTouch(SeekBar s) {}
+            public void onStopTrackingTouch(SeekBar s) {}
         });
         findViewById(R.id.btnStampChamferOk).setOnClickListener(v -> {
-            if(!view.applyChamfer()) Toast.makeText(this, "Выберите 2 линии", Toast.LENGTH_SHORT).show();
+            if (!view.applyChamfer()) Toast.makeText(this, "Выберите 2 линии", Toast.LENGTH_SHORT).show();
         });
 
         // Удалить по пересечению
@@ -287,21 +300,23 @@ public class StampActivity extends Activity {
         seekTrimOffsetY.setProgress(50);
         updateTrimLabel();
 
-        seekTrimSnap.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
-            public void onProgressChanged(SeekBar s, int p, boolean f){
+        seekTrimSnap.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar s, int p, boolean f) {
                 trimSnap = Math.max(1, Math.min(100, p + 1));
                 view.setTrimSnapRadius(trimSnap);
                 updateTrimLabel();
             }
-            public void onStartTrackingTouch(SeekBar s){} public void onStopTrackingTouch(SeekBar s){}
+            public void onStartTrackingTouch(SeekBar s) {}
+            public void onStopTrackingTouch(SeekBar s) {}
         });
-        seekTrimOffsetY.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
-            public void onProgressChanged(SeekBar s, int p, boolean f){
+        seekTrimOffsetY.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar s, int p, boolean f) {
                 trimOffsetY = p - 50;
                 view.setTrimTouchOffsetY(trimOffsetY);
                 updateTrimLabel();
             }
-            public void onStartTrackingTouch(SeekBar s){} public void onStopTrackingTouch(SeekBar s){}
+            public void onStartTrackingTouch(SeekBar s) {}
+            public void onStopTrackingTouch(SeekBar s) {}
         });
 
         btnPoint.setOnClickListener(v -> {
@@ -315,121 +330,126 @@ public class StampActivity extends Activity {
         });
 
         btnOk.setOnClickListener(v -> {
-            DrawingView.StampTemplate t = view.buildStampTemplate();
-            if(t.isEmpty()){
+            StampController.StampTemplate t = view.buildStampTemplate();
+            if (t.isEmpty()) {
                 Toast.makeText(this, "Сначала нарисуйте что-нибудь", Toast.LENGTH_SHORT).show();
                 return;
             }
             Intent data = new Intent();
-            data.putExtra("stamp", DrawingView.stampToString(t));
+            data.putExtra("stamp", StampController.stampToString(t));
             data.putExtra("replaceOnDrawing", cbReplaceOnDrawing.isChecked());
             setResult(RESULT_OK, data);
             finish();
         });
 
-        view.setOnActionListener(new DrawingView.OnActionListener(){
-            @Override public void onLineDone(float len,float ang){
+        view.setOnActionListener(new DrawingView.OnActionListener() {
+            @Override public void onLineDone(float len, float ang) {
                 ignoreSizeText = true;
-                sizeIn.setText(String.valueOf((int)len));
-                degIn.setText(String.valueOf((int)ang));
+                sizeIn.setText(String.valueOf((int) len));
+                degIn.setText(String.valueOf((int) ang));
                 ignoreSizeText = false;
             }
-            @Override public void onRectDone(float w,float h){
+            @Override public void onRectDone(float w, float h) {
                 ignoreSizeText = true;
-                rectWIn.setText(String.valueOf((int)w));
-                rectHIn.setText(String.valueOf((int)h));
+                rectWIn.setText(String.valueOf((int) w));
+                rectHIn.setText(String.valueOf((int) h));
                 ignoreSizeText = false;
             }
-            @Override public void onCircleDone(float d){
+            @Override public void onCircleDone(float d) {
                 ignoreCircleText = true;
-                circleDiamIn.setText(String.valueOf((int)d));
+                circleDiamIn.setText(String.valueOf((int) d));
                 ignoreCircleText = false;
             }
-            @Override public void onCirclePreview(float d){
-                if(ignoreCircleText) return;
+            @Override public void onCirclePreview(float d) {
+                if (ignoreCircleText) return;
                 ignoreCircleText = true;
-                circleDiamIn.setText(String.valueOf((int)d));
+                circleDiamIn.setText(String.valueOf((int) d));
                 ignoreCircleText = false;
             }
-            @Override public void onAuxLineSelected(DrawingView.Line line){ enterParallel(line); }
-            @Override public void onStampPlaced(){}
+            @Override public void onAuxLineSelected(DrawingView.Line line) { enterParallel(line); }
+            @Override public void onStampPlaced() {}
         });
         view.setOnParallelListener((mm, side) -> {
             parDist = mm;
-            if(side != 0 && !parBoth) setParSide(side);
+            if (side != 0 && !parBoth) setParSide(side);
             ignoreParText = true;
-            parDistIn.setText(String.valueOf((int)mm));
+            parDistIn.setText(String.valueOf((int) mm));
             ignoreParText = false;
-            seekParDist.setProgress((int)mm);
-            tvParMeasure.setText((int)mm + " mm");
+            seekParDist.setProgress((int) mm);
+            tvParMeasure.setText((int) mm + " mm");
             updateParallelPreview();
         });
 
         sizeIn.addTextChangedListener(simpleWatcher(() -> {
-            if(ignoreSizeText) return;
-            try{
+            if (ignoreSizeText) return;
+            try {
                 float len = Float.parseFloat(sizeIn.getText().toString());
                 float ang = Float.parseFloat(degIn.getText().toString());
                 view.updateLastLine(len, ang);
-            }catch(Exception ignored){}
+            } catch (Exception ignored) {
+            }
         }));
         degIn.addTextChangedListener(simpleWatcher(() -> {
-            if(ignoreSizeText) return;
-            try{
+            if (ignoreSizeText) return;
+            try {
                 float len = Float.parseFloat(sizeIn.getText().toString());
                 float ang = Float.parseFloat(degIn.getText().toString());
                 view.updateLastLine(len, ang);
-            }catch(Exception ignored){}
+            } catch (Exception ignored) {
+            }
         }));
         rectWIn.addTextChangedListener(simpleWatcher(() -> {
-            if(ignoreSizeText) return;
-            try{
+            if (ignoreSizeText) return;
+            try {
                 float w = Float.parseFloat(rectWIn.getText().toString());
                 float h = Float.parseFloat(rectHIn.getText().toString());
                 view.updateLastRect(w, h);
-            }catch(Exception ignored){}
+            } catch (Exception ignored) {
+            }
         }));
         rectHIn.addTextChangedListener(simpleWatcher(() -> {
-            if(ignoreSizeText) return;
-            try{
+            if (ignoreSizeText) return;
+            try {
                 float w = Float.parseFloat(rectWIn.getText().toString());
                 float h = Float.parseFloat(rectHIn.getText().toString());
                 view.updateLastRect(w, h);
-            }catch(Exception ignored){}
+            } catch (Exception ignored) {
+            }
         }));
         circleDiamIn.addTextChangedListener(simpleWatcher(() -> {
-            if(ignoreCircleText) return;
-            try{
+            if (ignoreCircleText) return;
+            try {
                 float d = Float.parseFloat(circleDiamIn.getText().toString());
-                if(view.hasPreviewCircle()) view.setPreviewCircleDiameter(d);
+                if (view.hasPreviewCircle()) view.setPreviewCircleDiameter(d);
                 else view.setPendingCircleDiameter(d);
-            }catch(Exception ignored){}
+            } catch (Exception ignored) {
+            }
         }));
 
         showTool(1);
     }
 
-    private void updateTrimLabel(){
-        if(tvTrimInfo != null){
-            tvTrimInfo.setText("Прилипание: " + trimSnap + "  |  Сдвиг Y: " + trimOffsetY);
+    private void updateTrimLabel() {
+        if (tvTrimInfo != null) {
+            tvTrimInfo.setText("Прилипание: " + trimSnap + " | Сдвиг Y: " + trimOffsetY);
         }
     }
 
-    private void setupFolder(int titleId, int bodyId){
+    private void setupFolder(int titleId, int bodyId) {
         View t = findViewById(titleId);
         View b = findViewById(bodyId);
         t.setOnClickListener(v -> b.setVisibility(b.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
     }
 
-    private TextWatcher simpleWatcher(Runnable r){
-        return new TextWatcher(){
-            public void beforeTextChanged(CharSequence s,int st,int c,int a){}
-            public void onTextChanged(CharSequence s,int st,int b,int c){ r.run(); }
-            public void afterTextChanged(Editable s){}
+    private TextWatcher simpleWatcher(Runnable r) {
+        return new TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
+            public void onTextChanged(CharSequence s, int st, int b, int c) { r.run(); }
+            public void afterTextChanged(Editable s) {}
         };
     }
 
-    void hideAllPanels(){
+    void hideAllPanels() {
         panel.setVisibility(View.GONE);
         panelLine.setVisibility(View.GONE);
         panelRect.setVisibility(View.GONE);
@@ -440,38 +460,42 @@ public class StampActivity extends Activity {
         panelTrimIntersect.setVisibility(View.GONE);
     }
 
-    void showTool(int tool){
+    void showTool(int tool) {
         exitParallel(true, false);
         panel.setVisibility(View.VISIBLE);
         panel.setTranslationY(0);
         view.setTool(tool);
-        panelLine.setVisibility(tool==1?View.VISIBLE:View.GONE);
-        panelRect.setVisibility(tool==2?View.VISIBLE:View.GONE);
-        panelCircle.setVisibility(tool==3?View.VISIBLE:View.GONE);
-        panelAux.setVisibility(tool==4?View.VISIBLE:View.GONE);
+        panelLine.setVisibility(tool == 1 ? View.VISIBLE : View.GONE);
+        panelRect.setVisibility(tool == 2 ? View.VISIBLE : View.GONE);
+        panelCircle.setVisibility(tool == 3 ? View.VISIBLE : View.GONE);
+        panelAux.setVisibility(tool == 4 ? View.VISIBLE : View.GONE);
         panelParallel.setVisibility(View.GONE);
-        panelChamfer.setVisibility(tool==5?View.VISIBLE:View.GONE);
-        panelTrimIntersect.setVisibility(tool==6?View.VISIBLE:View.GONE);
-        if(tool==4){
+        panelChamfer.setVisibility(tool == 5 ? View.VISIBLE : View.GONE);
+        panelTrimIntersect.setVisibility(tool == 6 ? View.VISIBLE : View.GONE);
+        if (tool == 4) {
             view.setAuxMode(DrawingView.AUX_V);
             pAuxPar.setVisibility(View.GONE);
             pAuxAng.setVisibility(View.GONE);
         }
-        if(tool==5) view.clearChamferSelection();
+        if (tool == 5) view.clearChamferSelection();
     }
 
-    void enterParallel(DrawingView.Line base){
+    void enterParallel(DrawingView.Line base) {
         inParallel = true;
         baseParallelLine = base;
-        try{ parDist = Float.parseFloat(auxDistIn.getText().toString()); }catch(Exception e){ parDist = 30f; }
-        if(parDist < 1) parDist = 30f;
+        try {
+            parDist = Float.parseFloat(auxDistIn.getText().toString());
+        } catch (Exception e) {
+            parDist = 30f;
+        }
+        if (parDist < 1) parDist = 30f;
         parSide = 0;
         parBoth = true;
         ignoreParText = true;
-        parDistIn.setText(String.valueOf((int)parDist));
+        parDistIn.setText(String.valueOf((int) parDist));
         ignoreParText = false;
-        seekParDist.setProgress((int)Math.min(500, parDist));
-        tvParMeasure.setText((int)parDist + " mm");
+        seekParDist.setProgress((int) Math.min(500, parDist));
+        tvParMeasure.setText((int) parDist + " mm");
 
         panel.setVisibility(View.VISIBLE);
         panel.setTranslationY(0);
@@ -492,41 +516,47 @@ public class StampActivity extends Activity {
         highlightSideButtons();
     }
 
-    void setParSide(int side){ parSide = side; parBoth = (side == 0); highlightSideButtons(); updateParallelPreview(); }
-    void highlightSideButtons(){
+    void setParSide(int side) {
+        parSide = side;
+        parBoth = (side == 0);
+        highlightSideButtons();
+        updateParallelPreview();
+    }
+
+    void highlightSideButtons() {
         btnParLeft.setBackgroundColor(parSide == -1 ? Color.CYAN : Color.LTGRAY);
         btnParRight.setBackgroundColor(parSide == 1 ? Color.CYAN : Color.LTGRAY);
         btnParBoth.setBackgroundColor(parSide == 0 ? Color.CYAN : Color.LTGRAY);
     }
 
-    void updateParallelPreview(){
-        if(!inParallel || baseParallelLine == null) return;
+    void updateParallelPreview() {
+        if (!inParallel || baseParallelLine == null) return;
         previewLines.clear();
         PointF a = baseParallelLine.a, b = baseParallelLine.b;
         float dx = b.x - a.x, dy = b.y - a.y;
-        float len = (float)Math.hypot(dx, dy);
-        if(len == 0) return;
+        float len = (float) Math.hypot(dx, dy);
+        if (len == 0) return;
         float nx = -dy / len, ny = dx / len;
         float off = parDist * view.getScale();
-        if(parBoth || parSide == -1) previewLines.add(new DrawingView.Line(new PointF(a.x + nx*off, a.y + ny*off), new PointF(b.x + nx*off, b.y + ny*off)));
-        if(parBoth || parSide == 1) previewLines.add(new DrawingView.Line(new PointF(a.x - nx*off, a.y - ny*off), new PointF(b.x - nx*off, b.y - ny*off)));
+        if (parBoth || parSide == -1) previewLines.add(new DrawingView.Line(new PointF(a.x + nx * off, a.y + ny * off), new PointF(b.x + nx * off, b.y + ny * off)));
+        if (parBoth || parSide == 1) previewLines.add(new DrawingView.Line(new PointF(a.x - nx * off, a.y - ny * off), new PointF(b.x - nx * off, b.y - ny * off)));
         view.setParallelPreview(previewLines);
         view.invalidate();
     }
 
-    void exitParallel(boolean cancel, boolean closeAll){
-        if(!inParallel) return;
+    void exitParallel(boolean cancel, boolean closeAll) {
+        if (!inParallel) return;
         inParallel = false;
         view.clearParallelBase();
         view.clearSelectedBase();
-        if(!cancel){
-            for(DrawingView.Line l : previewLines) view.addAuxLine(l);
+        if (!cancel) {
+            for (DrawingView.Line l : previewLines) view.addAuxLine(l);
         }
         previewLines.clear();
         view.setParallelPreview(null);
         baseParallelLine = null;
         panelParallel.setVisibility(View.GONE);
-        if(closeAll){
+        if (closeAll) {
             panel.setVisibility(View.GONE);
             view.setTool(0);
         } else {
